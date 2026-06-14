@@ -18,18 +18,25 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://team-collab-app-lake.vercel.app',
+];
+
 const io = new Server(server, {
   cors: {
-    origin: 'http://localhost:5173',
+    origin: allowedOrigins,
     methods: ['GET', 'POST'],
   },
 });
 
-// Middleware
-app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
 app.use(express.json());
 
-// Routes
 app.get('/', (req, res) => {
   res.json({ message: 'Team Collab API running 🚀' });
 });
@@ -42,7 +49,6 @@ app.use('/api/activities', activityRoutes);
 app.use('/api/members', memberRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Socket
 initSocket(io);
 
 const PORT = process.env.PORT || 5001;
