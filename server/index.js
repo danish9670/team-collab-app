@@ -22,12 +22,14 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
   'https://team-collab-app-lake.vercel.app',
+  /https:\/\/.*\.vercel\.app$/,
 ];
 
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
     methods: ['GET', 'POST'],
+    credentials: true,
   },
 });
 
@@ -40,6 +42,7 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.json({ message: 'Team Collab API running 🚀' });
 });
+
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/channels', channelRoutes);
