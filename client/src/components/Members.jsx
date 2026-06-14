@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 
@@ -17,7 +17,7 @@ const Members = ({ workspaceId }) => {
 
   const fetchMembers = async () => {
     try {
-      const res = await axios.get(`/api/members/${workspaceId}`, {
+      const res = await api.get(`/api/members/${workspaceId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMembers(res.data);
@@ -31,7 +31,7 @@ const Members = ({ workspaceId }) => {
     setMessage('');
     setError('');
     try {
-      const res = await axios.post(`/api/members/${workspaceId}/invite`, { email }, {
+      const res = await api.post(`/api/members/${workspaceId}/invite`, { email }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMessage(res.data.message);
@@ -44,7 +44,7 @@ const Members = ({ workspaceId }) => {
 
   const removeMember = async (memberId) => {
     try {
-      await axios.delete(`/api/members/${workspaceId}/remove/${memberId}`, {
+      await api.delete(`/api/members/${workspaceId}/remove/${memberId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMembers(members.filter(m => m.id !== memberId));
@@ -59,7 +59,6 @@ const Members = ({ workspaceId }) => {
     <div className="p-6 h-full overflow-y-auto">
       <h2 className="text-white text-xl font-bold mb-6">👥 Members</h2>
 
-      {/* Invite */}
       <div className="bg-gray-800 p-4 rounded-xl mb-6 border border-gray-700">
         <h3 className="text-white font-semibold mb-3">Invite Member</h3>
         <div className="flex gap-3">
@@ -82,7 +81,6 @@ const Members = ({ workspaceId }) => {
         {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
       </div>
 
-      {/* Members List */}
       <div className="space-y-3">
         {members.map((member) => (
           <div key={member.id} className="flex items-center justify-between bg-gray-800 p-4 rounded-xl border border-gray-700">
@@ -103,12 +101,7 @@ const Members = ({ workspaceId }) => {
                 {isOnline(member.id) ? 'Online' : 'Offline'}
               </span>
               {member.id !== user?.id && (
-                <button
-                  onClick={() => removeMember(member.id)}
-                  className="text-red-400 text-xs hover:underline"
-                >
-                  Remove
-                </button>
+                <button onClick={() => removeMember(member.id)} className="text-red-400 text-xs hover:underline">Remove</button>
               )}
             </div>
           </div>

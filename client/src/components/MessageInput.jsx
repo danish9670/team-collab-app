@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 
 const MessageInput = ({ onSend, onTyping, channelName }) => {
@@ -30,7 +30,7 @@ const MessageInput = ({ onSend, onTyping, channelName }) => {
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await axios.post('/api/upload', formData, {
+      const res = await api.post('/api/upload', formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
@@ -54,7 +54,6 @@ const MessageInput = ({ onSend, onTyping, channelName }) => {
   return (
     <div className="px-6 py-4 border-t border-gray-700 bg-gray-800">
       <div className="flex items-center gap-3 bg-gray-700 rounded-xl px-4 py-3">
-        {/* File Upload Button */}
         <button
           onClick={() => fileRef.current.click()}
           disabled={uploading}
@@ -70,7 +69,6 @@ const MessageInput = ({ onSend, onTyping, channelName }) => {
           className="hidden"
           accept="image/*,.pdf,.doc,.docx,.txt"
         />
-
         <input
           type="text"
           placeholder={`Message #${channelName}`}

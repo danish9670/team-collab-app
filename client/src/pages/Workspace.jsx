@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import Sidebar from '../components/Sidebar';
@@ -33,7 +33,7 @@ const Workspace = () => {
 
   const fetchWorkspace = async () => {
     try {
-      const res = await axios.get(`/api/workspaces/${id}`, {
+      const res = await api.get(`/api/workspaces/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setWorkspace(res.data.workspace);
@@ -67,7 +67,6 @@ const Workspace = () => {
         onBack={() => navigate('/dashboard')}
       />
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Tabs */}
         <div className="flex border-b border-gray-700 bg-gray-800 justify-between items-center">
           <div className="flex">
             {['chat', 'kanban', 'activity', 'members'].map((tab) => (
@@ -88,7 +87,6 @@ const Workspace = () => {
               </button>
             ))}
           </div>
-          {/* Screen Share Button */}
           <button
             onClick={() => setShowScreenShare(true)}
             className="mr-4 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition"
@@ -97,7 +95,6 @@ const Workspace = () => {
           </button>
         </div>
 
-        {/* Content */}
         {activeTab === 'chat' ? (
           activeChannel ? (
             <ChatArea channel={activeChannel} workspaceId={id} />
@@ -115,7 +112,6 @@ const Workspace = () => {
         )}
       </div>
 
-      {/* Screen Share Modal */}
       {showScreenShare && (
         <ScreenShare
           workspaceId={id}

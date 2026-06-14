@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import MessageInput from './MessageInput';
@@ -62,7 +62,7 @@ const ChatArea = ({ channel, workspaceId }) => {
 
   const fetchMessages = async () => {
     try {
-      const res = await axios.get(`/api/messages/${channel.id}`, {
+      const res = await api.get(`/api/messages/${channel.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMessages(res.data);
@@ -115,7 +115,6 @@ const ChatArea = ({ channel, workspaceId }) => {
   const renderFile = (msg) => {
     if (!msg.fileUrl) return null;
     const isImage = msg.fileType?.startsWith('image/');
-
     if (isImage) {
       return (
         <img
@@ -126,7 +125,6 @@ const ChatArea = ({ channel, workspaceId }) => {
         />
       );
     }
-
     return (
       <a
         href={msg.fileUrl}
@@ -141,7 +139,6 @@ const ChatArea = ({ channel, workspaceId }) => {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
       <div className="px-6 py-4 border-b border-gray-700 bg-gray-800 flex justify-between items-center">
         <h3 className="text-white font-semibold"># {channel.name}</h3>
         <button
@@ -152,7 +149,6 @@ const ChatArea = ({ channel, workspaceId }) => {
         </button>
       </div>
 
-      {/* Search Bar */}
       {showSearch && (
         <div className="px-6 py-3 bg-gray-800 border-b border-gray-700">
           <input
@@ -163,15 +159,10 @@ const ChatArea = ({ channel, workspaceId }) => {
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
           />
-          {search && (
-            <p className="text-gray-400 text-xs mt-1">
-              {filteredMessages.length} result(s) found
-            </p>
-          )}
+          {search && <p className="text-gray-400 text-xs mt-1">{filteredMessages.length} result(s) found</p>}
         </div>
       )}
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
         {filteredMessages.length === 0 ? (
           <div className="text-center text-gray-500 mt-20">
@@ -190,9 +181,7 @@ const ChatArea = ({ channel, workspaceId }) => {
                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
-                {msg.text && (
-                  <p className="text-gray-300 text-sm">{highlightText(msg.text, search)}</p>
-                )}
+                {msg.text && <p className="text-gray-300 text-sm">{highlightText(msg.text, search)}</p>}
                 {renderFile(msg)}
               </div>
             </div>
@@ -201,12 +190,8 @@ const ChatArea = ({ channel, workspaceId }) => {
         <div ref={bottomRef} />
       </div>
 
-      {/* Typing indicator */}
-      {typing && (
-        <div className="px-6 py-1 text-gray-400 text-xs italic">{typing}</div>
-      )}
+      {typing && <div className="px-6 py-1 text-gray-400 text-xs italic">{typing}</div>}
 
-      {/* Input */}
       <MessageInput onSend={sendMessage} onTyping={handleTyping} channelName={channel.name} />
     </div>
   );

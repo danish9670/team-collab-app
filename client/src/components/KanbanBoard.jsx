@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 
 const COLUMNS = [
@@ -21,7 +21,7 @@ const KanbanBoard = ({ workspaceId }) => {
 
   const fetchTasks = async () => {
     try {
-      const res = await axios.get(`/api/tasks/${workspaceId}`, {
+      const res = await api.get(`/api/tasks/${workspaceId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setTasks(res.data);
@@ -33,7 +33,7 @@ const KanbanBoard = ({ workspaceId }) => {
   const createTask = async () => {
     if (!form.title.trim()) return;
     try {
-      const res = await axios.post('/api/tasks', { ...form, workspaceId }, {
+      const res = await api.post('/api/tasks', { ...form, workspaceId }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setTasks([...tasks, res.data]);
@@ -46,7 +46,7 @@ const KanbanBoard = ({ workspaceId }) => {
 
   const updateStatus = async (taskId, newStatus) => {
     try {
-      const res = await axios.patch(`/api/tasks/${taskId}`, { status: newStatus }, {
+      const res = await api.patch(`/api/tasks/${taskId}`, { status: newStatus }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setTasks(tasks.map(t => t.id === taskId ? res.data : t));
@@ -57,7 +57,7 @@ const KanbanBoard = ({ workspaceId }) => {
 
   const deleteTask = async (taskId) => {
     try {
-      await axios.delete(`/api/tasks/${taskId}`, {
+      await api.delete(`/api/tasks/${taskId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setTasks(tasks.filter(t => t.id !== taskId));
@@ -67,11 +67,8 @@ const KanbanBoard = ({ workspaceId }) => {
   };
 
   const handleDragStart = (task) => setDragging(task);
-
   const handleDrop = (status) => {
-    if (dragging && dragging.status !== status) {
-      updateStatus(dragging.id, status);
-    }
+    if (dragging && dragging.status !== status) updateStatus(dragging.id, status);
     setDragging(null);
   };
 
@@ -79,15 +76,11 @@ const KanbanBoard = ({ workspaceId }) => {
     <div className="p-6 h-full overflow-y-auto">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-white text-xl font-bold">Kanban Board</h2>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
-        >
+        <button onClick={() => setShowCreate(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
           + Add Task
         </button>
       </div>
 
-      {/* Create Task Modal */}
       {showCreate && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
           <div className="bg-gray-800 p-6 rounded-xl w-full max-w-md">
@@ -116,18 +109,13 @@ const KanbanBoard = ({ workspaceId }) => {
               <option value="done">Done</option>
             </select>
             <div className="flex gap-3">
-              <button onClick={createTask} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-semibold transition">
-                Create
-              </button>
-              <button onClick={() => setShowCreate(false)} className="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold transition">
-                Cancel
-              </button>
+              <button onClick={createTask} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-semibold transition">Create</button>
+              <button onClick={() => setShowCreate(false)} className="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold transition">Cancel</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Kanban Columns */}
       <div className="grid grid-cols-3 gap-4">
         {COLUMNS.map((col) => (
           <div
@@ -148,17 +136,10 @@ const KanbanBoard = ({ workspaceId }) => {
                   className="bg-gray-700 p-3 rounded-lg cursor-grab active:cursor-grabbing border border-gray-600 hover:border-indigo-500 transition"
                 >
                   <p className="text-white text-sm font-semibold">{task.title}</p>
-                  {task.description && (
-                    <p className="text-gray-400 text-xs mt-1">{task.description}</p>
-                  )}
+                  {task.description && <p className="text-gray-400 text-xs mt-1">{task.description}</p>}
                   <div className="flex justify-between items-center mt-2">
                     <span className="text-gray-500 text-xs">{task.createdByName}</span>
-                    <button
-                      onClick={() => deleteTask(task.id)}
-                      className="text-red-400 text-xs hover:underline"
-                    >
-                      Delete
-                    </button>
+                    <button onClick={() => deleteTask(task.id)} className="text-red-400 text-xs hover:underline">Delete</button>
                   </div>
                 </div>
               ))}

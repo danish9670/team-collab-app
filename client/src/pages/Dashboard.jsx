@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 
 const Dashboard = () => {
@@ -16,7 +16,7 @@ const Dashboard = () => {
 
   const fetchWorkspaces = async () => {
     try {
-      const res = await axios.get('/api/workspaces', {
+      const res = await api.get('/api/workspaces', {
         headers: { Authorization: `Bearer ${token}` },
       });
       setWorkspaces(res.data);
@@ -27,7 +27,7 @@ const Dashboard = () => {
 
   const createWorkspace = async () => {
     try {
-      const res = await axios.post('/api/workspaces', form, {
+      const res = await api.post('/api/workspaces', form, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setWorkspaces([...workspaces, res.data.workspace]);
@@ -40,7 +40,6 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      {/* Navbar */}
       <div className="bg-gray-800 px-6 py-4 flex justify-between items-center border-b border-gray-700">
         <h1 className="text-xl font-bold text-indigo-400">TeamCollab</h1>
         <div className="flex items-center gap-4">
@@ -49,7 +48,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Content */}
       <div className="max-w-4xl mx-auto px-6 py-10">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl font-bold">Your Workspaces</h2>
@@ -61,7 +59,6 @@ const Dashboard = () => {
           </button>
         </div>
 
-        {/* Create Modal */}
         {showCreate && (
           <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
             <div className="bg-gray-800 p-6 rounded-xl w-full max-w-md">
@@ -81,16 +78,10 @@ const Dashboard = () => {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
               <div className="flex gap-3">
-                <button
-                  onClick={createWorkspace}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 py-2 rounded-lg font-semibold transition"
-                >
+                <button onClick={createWorkspace} className="flex-1 bg-indigo-600 hover:bg-indigo-700 py-2 rounded-lg font-semibold transition">
                   Create
                 </button>
-                <button
-                  onClick={() => setShowCreate(false)}
-                  className="flex-1 bg-gray-700 hover:bg-gray-600 py-2 rounded-lg font-semibold transition"
-                >
+                <button onClick={() => setShowCreate(false)} className="flex-1 bg-gray-700 hover:bg-gray-600 py-2 rounded-lg font-semibold transition">
                   Cancel
                 </button>
               </div>
@@ -98,7 +89,6 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* Workspace List */}
         {workspaces.length === 0 ? (
           <div className="text-center text-gray-500 mt-20">
             <p className="text-xl">No workspaces yet</p>

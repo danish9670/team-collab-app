@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 
@@ -14,7 +14,7 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
   const createChannel = async () => {
     if (!channelName.trim()) return;
     try {
-      const res = await axios.post('/api/channels', {
+      const res = await api.post('/api/channels', {
         name: channelName,
         workspaceId: workspace.id,
       }, {
@@ -30,7 +30,6 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
 
   return (
     <div className="w-64 bg-gray-800 h-full flex flex-col border-r border-gray-700">
-      {/* Header */}
       <div className="p-4 border-b border-gray-700">
         <button onClick={onBack} className="text-gray-400 hover:text-white text-sm mb-2">
           ← Back
@@ -38,16 +37,10 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
         <h2 className="text-white font-bold text-lg truncate">{workspace.name}</h2>
       </div>
 
-      {/* Channels */}
       <div className="flex-1 overflow-y-auto p-3">
         <div className="flex justify-between items-center mb-2">
           <span className="text-gray-400 text-xs uppercase font-semibold tracking-wider">Channels</span>
-          <button
-            onClick={() => setShowCreate(true)}
-            className="text-gray-400 hover:text-white text-lg leading-none"
-          >
-            +
-          </button>
+          <button onClick={() => setShowCreate(true)} className="text-gray-400 hover:text-white text-lg leading-none">+</button>
         </div>
 
         {channels.map((ch) => (
@@ -55,9 +48,7 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
             key={ch.id}
             onClick={() => setActiveChannel(ch)}
             className={`px-3 py-2 rounded-lg cursor-pointer text-sm mb-1 transition ${
-              activeChannel?.id === ch.id
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-300 hover:bg-gray-700'
+              activeChannel?.id === ch.id ? 'bg-indigo-600 text-white' : 'text-gray-300 hover:bg-gray-700'
             }`}
           >
             # {ch.name}
@@ -75,24 +66,13 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
               onKeyDown={(e) => e.key === 'Enter' && createChannel()}
             />
             <div className="flex gap-2">
-              <button
-                onClick={createChannel}
-                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-1 rounded text-sm transition"
-              >
-                Create
-              </button>
-              <button
-                onClick={() => setShowCreate(false)}
-                className="flex-1 bg-gray-600 hover:bg-gray-500 text-white py-1 rounded text-sm transition"
-              >
-                Cancel
-              </button>
+              <button onClick={createChannel} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-1 rounded text-sm transition">Create</button>
+              <button onClick={() => setShowCreate(false)} className="flex-1 bg-gray-600 hover:bg-gray-500 text-white py-1 rounded text-sm transition">Cancel</button>
             </div>
           </div>
         )}
       </div>
 
-      {/* User Footer */}
       <div className="p-4 border-t border-gray-700 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="relative">
@@ -103,7 +83,7 @@ const Sidebar = ({ workspace, channels, activeChannel, setActiveChannel, addChan
           </div>
           <span className="text-gray-300 text-sm truncate">{user?.name}</span>
         </div>
-        <button onClick={logout} className="text-red-400 text-xs hover:underline">Out</button>
+        <button onClick={logout} className="text-red-400 text-xs hover:underline">Logout</button>
       </div>
     </div>
   );

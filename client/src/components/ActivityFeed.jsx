@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 
@@ -24,7 +24,7 @@ const ActivityFeed = ({ workspaceId }) => {
 
   const fetchActivities = async () => {
     try {
-      const res = await axios.get(`/api/activities/${workspaceId}`, {
+      const res = await api.get(`/api/activities/${workspaceId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setActivities(res.data);
@@ -63,7 +63,7 @@ const ActivityFeed = ({ workspaceId }) => {
         <div className="space-y-3">
           {activities.map((activity) => (
             <div key={activity.id} className="flex items-start gap-3 bg-gray-800 p-4 rounded-xl border border-gray-700">
-              <div className="w-9 h-9 bg-indigo-600 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+              <div className="w-9 h-9 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                 {activity.userName?.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1">
